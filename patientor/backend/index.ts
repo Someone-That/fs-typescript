@@ -1,8 +1,9 @@
 import express from 'express';
-import type { Diagnosis, NonSensitivePatient } from './src/types.ts';
+import type { Diagnosis, NonSensitivePatient, NewPatientEntry } from './src/types.ts';
 import diagnosesData from './data/diagnoses.ts';
 import patientData from './data/patients.ts'
 import cors from 'cors';
+import patientService from './src/services/patientService.ts';
 
 const app = express();
 app.use(express.json());
@@ -31,6 +32,27 @@ app.get('/api/patients', (_req, res) => {
     })
   );
   res.send(patients);
+});
+
+app.post('/api/patients', (req, res) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  const { name, dateOfBirth, ssn, gender, occupation } = req.body;
+
+  const newEntry: NewPatientEntry = {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    name,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    dateOfBirth,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    ssn,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    gender,
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    occupation,
+  };
+
+  const addedPatient = patientService.addPatient(newEntry);
+  res.json(addedPatient);
 });
 
 app.listen(PORT, () => {
