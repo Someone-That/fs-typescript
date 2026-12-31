@@ -27,6 +27,11 @@ app.get('/bmi', (req, res) => {
   const height = Number(heightParam);
   const weight = Number(weightParam);
 
+  if (!Number.isFinite(height) || !Number.isFinite(weight)) {
+    res.status(400).json({ error: 'malformatted parameters' });
+    return;
+  }
+
   res.json({
     weight,
     height,
@@ -46,11 +51,19 @@ app.post('/exercises', (req, res) => {
     return res.status(400).send({ error: 'malformatted parameters' });
   }
 
+  for (const h of daily_exercises) {
+    const temp = Number(h);
+    if (!Number.isFinite(temp)) {
+      res.status(400).json({ error: 'malformatted parameters' });
+      return;
+    }
+  }
+
   const result = calculateExercises(daily_exercises, target);
   return res.send(result);
 });
 
-const PORT = 3003;
+const PORT = 3000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
