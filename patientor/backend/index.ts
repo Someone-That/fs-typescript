@@ -1,4 +1,6 @@
 import express from 'express';
+import type { Diagnosis } from './src/types.ts';
+import data from './data/diagnoses.ts';
 const app = express();
 app.use(express.json());
 
@@ -7,6 +9,11 @@ const PORT = 3001;
 app.get('/api/ping', (_req, res) => {
   console.log('someone pinged here');
   res.send('pong');
+});
+
+app.get('/api/diagnoses', (_req, res) => {
+  const diagnoses: Diagnosis[] = data;
+  res.send(diagnoses);
 });
 
 app.listen(PORT, () => {
