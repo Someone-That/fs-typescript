@@ -5,7 +5,7 @@ export const calculateBmi = (height: number, weight: number) => {
   if (bmi < 25) return 'Normal range';
   if (bmi < 30) return 'Overweight range';
   return 'Obese range';
-}
+};
 
 if (process.argv[1] === import.meta.filename) {
   const height: number = Number(process.argv[2]);

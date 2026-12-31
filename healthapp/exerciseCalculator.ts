@@ -17,7 +17,7 @@ export const calculateExercises = (exerciseHours: number[], target: number): Res
 
   const percentOfTarget = target === 0 ? 0 : (average/target) * 100;
 
-  let rating: number = 0;
+  let rating: number;
   if (percentOfTarget <= 50) {
     rating = 1;
   } else if (percentOfTarget <= 100) {
