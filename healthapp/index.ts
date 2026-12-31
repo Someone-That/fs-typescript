@@ -47,19 +47,22 @@ app.post('/exercises', (req, res) => {
     return res.status(400).send({ error: 'parameters missing' });
   }
 
-  if (!Array.isArray(daily_exercises) || isNaN(Number(target))) {
+  const numericTarget = Number(target);
+
+  if (!Array.isArray(daily_exercises) || !Number.isFinite(numericTarget)) {
     return res.status(400).send({ error: 'malformatted parameters' });
   }
 
+  const exerciseHours: number[] = [];
   for (const h of daily_exercises) {
-    const temp = Number(h);
-    if (!Number.isFinite(temp)) {
-      res.status(400).json({ error: 'malformatted parameters' });
-      return;
+    const hours = Number(h);
+    if (!Number.isFinite(hours)) {
+      return res.status(400).send({ error: 'malformatted parameters' });
     }
+    exerciseHours.push(hours);
   }
 
-  const result = calculateExercises(daily_exercises, target);
+  const result = calculateExercises(exerciseHours, numericTarget);
   return res.send(result);
 });
 
