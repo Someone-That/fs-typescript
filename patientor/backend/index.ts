@@ -4,6 +4,7 @@ import diagnosesData from './data/diagnoses.ts';
 import patientData from './data/patients.ts'
 import cors from 'cors';
 import patientService from './src/services/patientService.ts';
+import parseNewPatientEntry from './src/utils.ts';
 
 const app = express();
 app.use(express.json());
@@ -35,24 +36,17 @@ app.get('/api/patients', (_req, res) => {
 });
 
 app.post('/api/patients', (req, res) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const { name, dateOfBirth, ssn, gender, occupation } = req.body;
-
-  const newEntry: NewPatientEntry = {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    name,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    dateOfBirth,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    ssn,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    gender,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    occupation,
-  };
-
-  const addedPatient = patientService.addPatient(newEntry);
-  res.json(addedPatient);
+  try {
+    const newEntry = parseNewPatientEntry(req.body);
+    const addedPatient = patientService.addPatient(newEntry);
+    res.json(addedPatient);
+  } catch (error: unknown) {
+    let errorMessage = 'Something went wrong.';
+    if (error instanceof Error) {
+      errorMessage += ' Error: ' + error.message;
+    }
+    res.status(400).send(errorMessage);
+  }
 });
 
 app.listen(PORT, () => {
