@@ -1,10 +1,9 @@
-import express from 'express';
-import type { Diagnosis, NonSensitivePatient, NewPatientEntry } from './src/types.ts';
+import express, { type Request, type Response } from 'express';
+import type { Diagnosis, NewPatientEntry, Patient } from './src/types.ts';
 import diagnosesData from './data/diagnoses.ts';
-import patientData from './data/patients.ts'
 import cors from 'cors';
 import patientService from './src/services/patientService.ts';
-import parseNewPatientEntry from './src/utils.ts';
+import { newPatientParser, errorMiddleware } from './src/middleware.ts';
 
 const app = express();
 app.use(express.json());
@@ -23,31 +22,15 @@ app.get('/api/diagnoses', (_req, res) => {
 });
 
 app.get('/api/patients', (_req, res) => {
-  const patients: NonSensitivePatient[] = patientData.map(
-    ({ id, name, dateOfBirth, gender, occupation }) => ({
-      id,
-      name,
-      dateOfBirth,
-      gender,
-      occupation,
-    })
-  );
-  res.send(patients);
+  res.send(patientService.getNonSensitivePatients());
 });
 
-app.post('/api/patients', (req, res) => {
-  try {
-    const newEntry = parseNewPatientEntry(req.body);
-    const addedPatient = patientService.addPatient(newEntry);
-    res.json(addedPatient);
-  } catch (error: unknown) {
-    let errorMessage = 'Something went wrong.';
-    if (error instanceof Error) {
-      errorMessage += ' Error: ' + error.message;
-    }
-    res.status(400).send(errorMessage);
-  }
+app.post('/api/patients', newPatientParser, (req: Request<unknown, unknown, NewPatientEntry>, res: Response<Patient>) => {  
+  const addedEntry = patientService.addPatient(req.body);  
+  res.json(addedEntry);
 });
+
+app.use(errorMiddleware);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
